@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico Interativo: Violência em Pernambuco</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #00397a 0%, #e9eff5 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+      .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+      .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+      .logo {
+            width: 180px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+      .main-title {
+            font-size: 2.8em;
+            font-weight: 900;
+            color: #00397a;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+      .subtitle {
+            font-size: 1.3em;
+            color: #d95f00;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+      .highlight-box {
+            background: linear-gradient(45deg, #d95f00, #ff8c00);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 8px 20px rgba(217, 95, 0, 0.3);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 1s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+      .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+      .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-bottom: 5px solid #d95f00;
+        }
+
+      .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+      .stat-card .icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 15px;
+            color: #00397a;
+        }
+
+      .stat-number {
+            font-size: 3em;
+            font-weight: 900;
+            color: #00397a;
+            line-height: 1;
+        }
+
+      .stat-label {
+            font-size: 0.95em;
+            color: #555;
+            font-weight: 700;
+        }
+
+      .section {
+            background: rgba(255, 255, 255, 0.98);
+            margin: 40px 0;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+      .section-title {
+            font-size: 2em;
+            font-weight: 900;
+            color: #00397a;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+      .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: #d95f00;
+            border-radius: 2px;
+        }
+
+      .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+        }
+        
+      .combo-chart-container {
+             height: 500px;
+        }
+
+      .alert-box {
+            background: linear-gradient(135deg, #d32f2f, #e53935);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+      .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(0, 57, 122, 0.1);
+            border-radius: 20px;
+            color: #00397a;
+            font-size: 0.9em;
+        }
+
+      .pulse {
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+          .main-title { font-size: 2.2em; }
+          .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+          .combo-chart-container { height: 600px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Logo Jamildo" class="logo">
+            <h1 class="main-title">Raio-X da Segurança em Pernambuco</h1>
+            <p class="subtitle">A Parceria com a ONU Diante do Desafio da Violência Municipal</p>
+        </div>
+
+        <div class="highlight-box">
+            <strong>MARCO ESTRATÉGICO:</strong> Em 14/07/2025, Pernambuco e ONU se unem para capacitar municípios e redefinir o combate à violência.
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">O Diagnóstico da Incapacidade Municipal</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </div>
+                    <div class="stat-number">91,8%</div>
+                    <div class="stat-label">Sem Plano de Segurança</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+                    </div>
+                    <div class="stat-number">53%</div>
+                    <div class="stat-label">Sem Guarda Municipal</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 3a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 3h-3.375a3.75 3.75 0 01-3.354-5.249L12 3.75l-1.271 3.001a3.75 3.75 0 01-3.354 5.25H3" /></svg>
+                    </div>
+                    <div class="stat-number">91%</div>
+                    <div class="stat-label">Sem Fundo de Segurança</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9A2.25 2.25 0 004.5 18.75z" /></svg>
+                    </div>
+                    <div class="stat-number">67%</div>
+                    <div class="stat-label">Sem Videovigilância</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="igms egDonutChart"></canvas>
+            </div>
+        </div>
+
+        <div class="alert-box pulse">
+            <strong>PONTO CRÍTICO:</strong> Com <strong>178 homicídios</strong> em 2023, Olinda teve o maior número absoluto de CVLIs entre os municípios piloto, evidenciando o desafio da violência em grandes centros urbanos.
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Raio-X dos 10 Municípios Piloto</h2>
+            <div class="combo-chart-container">
+                <canvas id="municipiosChart"></canvas>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Análise baseada em dados oficiais da Secretaria de Defesa Social (SDS-PE), Tribunal de Contas do Estado (TCE-PE) e Instituto Brasileiro de Geografia e Estatística (IBGE).</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const vibrantPalette = {
+                blue: '#00397a',
+                orange: '#d95f00',
+                lightOrange: '#ff8c00',
+                red: '#d32f2f',
+                gray: '#6c757d',
+                lightGray: '#e9ecef'
+            };
+
+            // Donut Chart for IGMSeg Classification
+            const ctxIgmsegDonut = document.getElementById('igms egDonutChart').getContext('2d');
+            new Chart(ctxIgmsegDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Insuficiente / Inicial', 'Intermediário', 'Aprimorado'],
+                    datasets: [{
+                        label: '% de Municípios',
+                        data: [90, 9, 1],
+                        backgroundColor: [
+                            vibrantPalette.red,
+                            vibrantPalette.orange,
+                            vibrantPalette.blue
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 14, weight: 'bold' },
+                                padding: 20
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Classificação Geral da Gestão de Segurança (IGMSeg)',
+                            font: { size: 16, weight: 'bold' },
+                            padding: { bottom: 20 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Combined Bar/Line Chart for Pilot Municipalities
+            const municipiosData = [
+                { municipio: 'São José da Coroa Grande', cvli: 23, pop: 18825, igmseg: 5, classification: 'Insuficiente' },
+                { municipio: 'Vicência', cvli: 23, pop: 26356, igmseg: 7, classification: 'Insuficiente' },
+                { municipio: 'Palmares', cvli: 32, pop: 54584, igmseg: 9, classification: 'Insuficiente' },
+                { municipio: 'Olinda', cvli: 178, pop: 349976, igmseg: 21, classification: 'Inicial' },
+                { municipio: 'Moreno', cvli: 25, pop: 55292, igmseg: 24, classification: 'Intermediário' },
+                { municipio: 'Bezerros', cvli: 24, pop: 61694, igmseg: 13, classification: 'Inicial' },
+                { municipio: 'Ipojuca', cvli: 36, pop: 98762, igmseg: 25, classification: 'Intermediário' },
+                { municipio: 'Igarassu', cvli: 41, pop: 115196, igmseg: 21, classification: 'Inicial' },
+                { municipio: 'Caruaru', cvli: 123, pop: 378052, igmseg: 30, classification: 'Intermediário' },
+                { municipio: 'Aliança', cvli: 10, pop: 35741, igmseg: 11, classification: 'Insuficiente' }
+            ].map(d => ({...d, cvliRate: parseFloat((d.cvli / d.pop * 100000).toFixed(1))})).sort((a, b) => b.cvliRate - a.cvliRate);
+
+            const ctxMunicipios = document.getElementById('municipiosChart').getContext('2d');
+            new Chart(ctxMunicipios, {
+                type: 'bar',
+                data: {
+                    labels: municipiosData.map(d => d.municipio),
+                    datasets: [
+                        {
+                            label: 'Taxa de CVLI por 100 mil hab.',
+                            data: municipiosData.map(d => d.cvliRate),
+                            backgroundColor: vibrantPalette.orange,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Pontuação IGMSeg',
+                            data: municipiosData.map(d => d.igmseg),
+                            type: 'line',
+                            yAxisID: 'y1',
+                            borderColor: vibrantPalette.blue,
+                            backgroundColor: vibrantPalette.blue,
+                            tension: 0.1,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: vibrantPalette.blue,
+                            pointBorderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            id: 'y',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Taxa de CVLI por 100 mil habitantes',
+                                font: { size: 14, weight: 'bold' }
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            id: 'y1',
+                            beginAtZero: true,
+                            max: 44, // Max score for IGMSeg
+                            title: {
+                                display: true,
+                                text: 'Pontuação IGMSeg (0-44)',
+                                font: { size: 14, weight: 'bold' }
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { size: 14 }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                footer: function(tooltipItems) {
+                                    const index = tooltipItems[0].dataIndex;
+                                    const classification = municipiosData[index].classification;
+                                    const cvliCount = municipiosData[index].cvli;
+                                    return `CVLIs em 2023: ${cvliCount}\nClassificação IGMSeg: ${classification}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
